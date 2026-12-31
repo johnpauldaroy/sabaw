@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/(models|tex|music|voice)/(.*)",
+      "source": "/(models|tex|music|voice|ui)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -30,6 +30,7 @@ Or push the folder to GitHub, open vercel.com/new, pick the repo and press Deplo
 | `src/models.js` | Loads the Blender models, repaints traffic, turns wheels and handlebars |
 | `src/actors.js` | Customers, dogs, the bowl, jeepney signs, loads on the roof |
 | `public/models/` | Finished models (`_lo` files are the lighter street traffic) |
+| `public/ui/` | Vehicle pictures for the menus, rendered by `blender/thumbs.py` |
 | `blender/` | The `.blend` files and the Python scripts that build them |
 | `src/sound.js` | Engine, effects and music loops |
 | `src/voice.js` | Character voices |
