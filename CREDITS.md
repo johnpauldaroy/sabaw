@@ -19,4 +19,6 @@ The textures in `public/tex/` are cropped, straightened and retouched from these
 
 ## Models
 
-The vehicles and riders were modelled in Blender for this game. The lettering on them uses Lilita One (SIL Open Font License).
+The building fronts, shopfronts and leaves (`f0` to `f6`, `shops` and `leaf`) are not photos: they were modelled and rendered in Blender for this game.
+
+The vehicles, riders, customers and street people were modelled in Blender for this game. The lettering on them uses Lilita One (SIL Open Font License).

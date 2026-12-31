@@ -30,7 +30,7 @@ Or push the folder to GitHub, open vercel.com/new, pick the repo and press Deplo
 | `src/models.js` | Loads the Blender models, repaints traffic, turns wheels and handlebars |
 | `src/actors.js` | Customers, dogs, the bowl, jeepney signs, loads on the roof |
 | `public/models/` | Finished models (`_lo` files are the lighter street traffic) |
-| `public/ui/` | Vehicle pictures for the menus, rendered by `blender/thumbs.py` |
+| `public/ui/` | Vehicle pictures from `blender/thumbs.py`, and customer portraits taken with the game's own lighting |
 | `blender/` | The `.blend` files and the Python scripts that build them |
 | `src/sound.js` | Engine, effects and music loops |
 | `src/voice.js` | Character voices |
@@ -41,7 +41,7 @@ Or push the folder to GitHub, open vercel.com/new, pick the repo and press Deplo
 
 Open the `.blend` file, edit it, then export as glTF Binary (`.glb`) with vertex colours on, over the file in `public/models/`. Keep the part names (`body`, `rider`, `steer`, `wheelF`, `wheelR`) because the game turns the wheels and handlebar by name, and keep the paint names (`paintA`, `paintB`, `paintC`) because traffic gets its colours from them.
 
-To rebuild from the scripts: `pip install bpy`, make an `out` folder inside `blender/`, then run `python scooter.py` (or `bikes.py`, `trike.py`, `jeep.py`, `cars.py`). The files in `public/models/` were then shrunk with `npx @gltf-transform/cli quantize in.glb out.glb`.
+To rebuild from the scripts: `pip install bpy`, make an `out` folder inside `blender/`, then run `python scooter.py` (or `bikes.py`, `trike.py`, `jeep.py`, `cars.py`, `customers.py` for the three customers, `street.py` for street people, `facades.py` for the building fronts, `xs.py` for far-away vehicles). The files in `public/models/` were then shrunk with `npx @gltf-transform/cli quantize in.glb out.glb`.
 
 ## Voices
 

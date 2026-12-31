@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1, side: THREE.FrontSide });
 MAT.onBeforeCompile = s => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 rm; varying vec2 vRM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRM = rm; vColor.rgb *= vColor.rgb;');
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 rm; varying vec2 vRM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRM = rm;\nvColor.rgb = color.rgb * color.rgb;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vRM;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRM.y;');
 };
 // where each moving part turns; same numbers as in the Blender scripts
@@ -30,9 +30,17 @@ function merge(root, tint, pivot) {
     const x = g.index; for (let i = 0; i < x.count; i++) I[b + i] = x.getX(i) + a; a += p.count; b += x.count; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setAttribute('rm', new THREE.BufferAttribute(R, 2, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g;
 }
-const mesh = g => { const m = new THREE.Mesh(g, MAT); m.castShadow = m.receiveShadow = true; return m; };
-// a street vehicle: one mesh per paint job, shared by every copy
-export function traffic(name, tint, key) { return mesh(parts[name + key] ??= merge(ready[name], tint, [0, 0, 0])); }
+const cast = { v: true }; export const castVehicles = v => { cast.v = v; };
+const mesh = g => { const m = new THREE.Mesh(g, MAT); m.castShadow = cast.v; m.receiveShadow = true; return m; };
+// a street vehicle: one mesh per paint job, shared by every copy. Far away it swaps to a much lighter one.
+const body = (name, tint, key) => parts[name + key] ??= merge(ready[name], tint, [0, 0, 0]);
+export function traffic(name, tint, key) { const g = new THREE.Group(), a = mesh(body(name + '_lo', tint, key)), b = mesh(body(name + '_xs', tint, key)); b.visible = b.castShadow = false; g.add(a, b); g.userData.far = v => { if (b.visible !== v) { b.visible = v; a.visible = !v; } }; return g; }
+// people on the sidewalk: a small pool of instanced figures, refilled with whoever is near
+export function crowd(max = 14) { const g = new THREE.Group(), kinds = ready.street.children.map(o => { const q = new THREE.InstancedMesh(merge(o, null, [0, 0, 0]), MAT, max); q.count = 0; q.frustumCulled = false; q.receiveShadow = true; g.add(q); return q; }), d = new THREE.Object3D();
+  g.userData.show = list => { for (const q of kinds) q.count = 0; for (const p of list) { const q = kinds[p.k % kinds.length]; if (q.count >= max) continue; d.position.set(p.x, .16, p.z); d.rotation.y = p.ry; d.scale.setScalar(p.h); d.updateMatrix(); q.setMatrixAt(q.count++, d.matrix); } for (const q of kinds) q.instanceMatrix.needsUpdate = true; }; return g; }
+// a customer: body, head, eyes, lids, brows and one mouth per mood
+export function figure(name) { const T = parts['fig' + name] ??= Object.fromEntries(ready[name].children.map(o => { const p = o.userData.pivot ?? [0, 0, 0]; return [o.name, { p, g: merge(o, null, p) }]; })), g = new THREE.Group(), head = new THREE.Group(), at = {}, hp = T.head.p;
+  head.position.set(...hp); g.add(head); for (const n in T) { const q = mesh(T[n].g); at[n] = q; if (n === 'body') { g.add(q); continue; } q.position.set(T[n].p[0] - hp[0], T[n].p[1] - hp[1], T[n].p[2] - hp[2]); q.userData.y = q.position.y; head.add(q); if (n !== 'head') q.castShadow = false; } return { g, head, at }; }
 // the player's vehicle: body plus turning wheels and handlebar
 export function hero(name, tint) {
   const T = parts['hero' + name] ??= Object.fromEntries(ready[name].children.map(o => [o.name, merge(o, tint, PIVOT[name][o.name] ?? [0, 0, 0])])), g = new THREE.Group(), w = [], at = {};

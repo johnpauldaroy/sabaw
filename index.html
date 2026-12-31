@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 /* ---- riding ---- */
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff}.glass{background:#0c2a2ec9;border-radius:16px}
-#lefts{position:absolute;left:12px;top:calc(12px + var(--sat));width:min(330px,calc(100% - 118px));display:grid;gap:8px}#lefts>div:last-child{display:flex;align-items:center;gap:12px;min-height:44px}#call{display:grid;grid-template-columns:58px 1fr;gap:0 12px;padding:6px 12px 6px 6px;min-height:70px;align-content:center;align-items:center;transition:background .4s}#call canvas{width:58px;height:58px;border-radius:12px;grid-row:1/4}#say{font:400 18px/1.08 var(--sign)}#en{font-size:14px;line-height:1.2;color:#e4eeea}#lam{height:8px;border-radius:4px;background:#ffffff38;overflow:hidden;margin-top:4px}#lam i{display:block;height:100%;background:#ff7db0;transform-origin:left;transform:scaleX(0)}
+#lefts{position:absolute;left:12px;top:calc(12px + var(--sat));width:min(330px,calc(100% - 118px));display:grid;gap:8px}#lefts>div:last-child{display:flex;align-items:center;gap:12px;min-height:44px}#call{display:grid;grid-template-columns:58px 1fr;gap:0 12px;padding:6px 12px 6px 6px;min-height:70px;align-content:center;align-items:center;transition:background .4s}#call img{width:58px;height:58px;border-radius:12px;grid-row:1/4}#say{font:400 18px/1.08 var(--sign)}#en{font-size:14px;line-height:1.2;color:#e4eeea}#lam{height:8px;border-radius:4px;background:#ffffff38;overflow:hidden;margin-top:4px}#lam i{display:block;height:100%;background:#ff7db0;transform-origin:left;transform:scaleX(0)}
 #nav{position:absolute;right:12px;top:calc(12px + var(--sat));width:88px;text-align:center;padding:6px 5px 7px}#nav canvas{width:62px;height:62px;display:block;margin:auto}#left{font:400 22px/1 var(--sign);color:var(--sun)}#street{font-size:14px;font-weight:600;line-height:1.1;margin-top:3px}
 #pauseB{position:absolute;right:12px;top:calc(144px + var(--sat));pointer-events:auto;width:88px;height:44px;display:grid;place-items:center;color:#fff}#pauseB svg{width:20px;height:20px}
 #time{background:var(--ink);border:3px solid var(--sun);border-radius:12px;padding:7px 14px 4px;font:400 28px/1 var(--sign);color:#fff}#time.low{background:var(--red);animation:al2 .5s infinite alternate}@keyframes al2{to{transform:scale(1.07)}}
@@ -88,6 +88,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #rQuote{font-size:15px;line-height:1.3}#top{margin:10px 0 0;padding:8px 0 0;list-style:none;border-top:2px dashed #cdb68b;font-size:15px;font-weight:600}#top li{display:flex;justify-content:space-between;line-height:1.45}#top .me{color:var(--red);font-weight:800}
 .row{display:flex;gap:10px}#bill .soft{background:var(--bowl)}#copied{width:100%;font:15px/1.4 "Baloo 2",sans-serif;border:2px solid #d9b98f;border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text;resize:none;background:#fff;color:var(--ink)}
 @media(max-height:700px){#top{display:none}}
+.pic.who{position:relative;overflow:hidden}.pic.who img{position:absolute;inset:0;height:100%!important;width:100%!important;object-fit:cover;object-position:50% 52%}
 /* ---- short screens ---- */
 @media(max-height:700px) and (max-width:640px){#warn{top:39%}.pic{height:52px}.pic canvas{height:52px;width:52px}.pic img{height:50px}#strip button{height:48px}#strip img{height:42px}#garPanel{gap:7px}.board canvas{width:56px;height:56px}.board{grid-template-columns:56px 1fr 26px}}
 @media(max-height:520px) and (min-width:641px){#bill{width:min(700px,100%);grid-template-columns:1fr 230px;grid-template-rows:auto auto 1fr;gap:10px 18px}#paper{grid-row:1/4;padding:10px 18px 18px}#rows{padding:5px 0}#rows div{line-height:1.3}#sum{padding-top:7px}#rScore{font-size:34px}#said{margin-top:4px}.row{flex-direction:column}.set{min-height:46px}.card header{padding:10px 14px 6px 18px}}
@@ -134,7 +135,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <section id="hud" hidden>
   <div id="splat"></div>
   <div id="ride">
-    <div id="lefts"><div id="call" class="glass"><canvas id="face" width="174" height="174"></canvas><div id="say"></div><div id="en"></div><div id="lam" role="img" aria-label="How sweet the customer sounds"><i></i></div></div><div><div id="time" hidden></div><div id="pts"></div></div></div>
+    <div id="lefts"><div id="call" class="glass"><img id="face" alt=""><div id="say"></div><div id="en"></div><div id="lam" role="img" aria-label="How sweet the customer sounds"><i></i></div></div><div><div id="time" hidden></div><div id="pts"></div></div></div>
     <div id="nav" class="glass"><canvas id="mini" width="160" height="160"></canvas><div id="left"></div><div id="street"></div></div>
     <button id="pauseB" class="glass" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="5" height="16" rx="1.500" fill="currentColor"/><rect x="12" y="2" width="5" height="16" rx="1.500" fill="currentColor"/></svg></button>
     <div id="speed"><span id="kmh">0</span> <small>km/h</small></div>
