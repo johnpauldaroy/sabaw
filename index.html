@@ -171,7 +171,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 <section id="nogl" class="sheet" hidden><div class="card" style="padding:22px"><h2 style="font-size:30px;color:var(--red);margin-bottom:8px">Wala sang 3D diri</h2><p id="noglWhy">This browser cannot show 3D graphics. Try Chrome or Safari on your phone.</p></div></section>
 
-<script>addEventListener('error',e=>{if(!window.SABAW){const n=document.getElementById('nogl');n.hidden=false;document.getElementById('noglWhy').textContent='The game could not load. Check your connection and refresh the page.'}},true)</script>
+<script>addEventListener('error',e=>{if(!window.SABAW&&!e.target?.dataset?.extra){const n=document.getElementById('nogl');if(!n.hidden)return;n.hidden=false;document.getElementById('noglWhy').textContent='The game could not load. Check your connection and refresh the page.'}},true)</script>
 <script type="module" src="/src/game.js"></script>
 </body>
 </html>
