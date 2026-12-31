@@ -195,7 +195,7 @@ function lose(q) { const b = P.soup; P.soup = Math.max(0, P.soup - q); burst(Mat
 function burst(n) { const w = new THREE.Vector3(); scoot.bowl.group.getWorldPosition(w); const t = route.dir(P.s); for (let i = 0; i < n && drops.length < 70; i++) drops.push({ p: w.clone().add(new THREE.Vector3(0, .3, 0)), v: new THREE.Vector3(t[0] * P.v * .75 + rnd(-2, 2), rnd(1.5, 4), t[1] * P.v * .75 + rnd(-2, 2)), t: .9 }); }
 function splat() { const e = $('splat').style; e.transition = 'none'; e.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { e.transition = ''; e.opacity = 0; })); }
 function toast(a, b = '', t = 2, alarm = false) { const w = $('warn'); w.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; w.append(s); } w.classList.toggle('alarm', alarm); w.hidden = false; warnT = t; }
-function pop(a) { const p = $('pop'); p.textContent = a; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
+function pop(a) { const p = $('pop'); p.textContent = a; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); clearTimeout(p.t); p.t = setTimeout(() => p.classList.remove('on'), 800); }
 function horn() { if (mode !== 'ride') return; snd.startAudio(); snd.fx.horn(); if (P.birds === 0 && P.shark) release(); }
 const title = s => s.split(' ').map(w => !w ? w : w[0] + w.slice(1).toLowerCase()).join(' ');
 function release() { snd.duck(1); P.birds = .01; snd.fx.birds(); birds.forEach((b, i) => { const s = P.s + rnd(16, 34), x = rnd(-6, 7), p = route.at(s, x); b.position.set(p.x, .3, p.z); b.visible = true; const t = route.dir(s); b.userData.v = new THREE.Vector3(-t[0] * rnd(-1, 9) + rnd(-3, 3), rnd(2.4, 7), -t[1] * rnd(-1, 9) + rnd(-3, 3)); b.userData.d = i * .012; }); }
