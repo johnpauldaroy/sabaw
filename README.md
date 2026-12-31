@@ -52,7 +52,7 @@ Outside Claude, characters use the phone's own Filipino voice when it has one, a
 
 ## Music
 
-Replace `public/music/ride.mp3` and `menu.mp3`. Set the tempo and bar count in `TRACKS` in `src/sound.js` so the loop stays clean.
+Replace `public/music/budots.mp3` (riding) and `menu.mp3`. Set the tempo and bar count in `TRACKS` in `src/sound.js` so the loop stays clean.
 
 ## Credits
 
