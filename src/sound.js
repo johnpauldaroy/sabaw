@@ -26,11 +26,19 @@ export const fx = {
 export function babble(who, text, sweet = 0) { const base = who === 'baby' ? 300 : who === 'boy' ? 190 : 135, n = Math.min(16, Math.ceil(text.length / 3.2)); for (let i = 0; i < n; i++) { const up = 1 + sweet * .55 + Math.sin(i * 1.3) * (.06 + sweet * .2) + (i === n - 1 ? .15 + sweet * .3 : 0); tone(base * up, base * up * (1.04 + sweet * .12), i * (.1 + sweet * .045), .09 + sweet * .07, sweet > .4 ? 'sine' : 'triangle', .2 - sweet * .06); } }
 // ---- Music: original budots tracks in /music. Swap the files to change the songs. ----
 // Each file repeats its first and last bar, so the loop points below never click.
-const TRACKS = { ride: { url: './music/ride.mp3', bar: 240 / 140, bars: 32 }, menu: { url: './music/menu.mp3', bar: 240 / 128, bars: 16 } }, bufs = {};
+const TRACKS = { fest: { url: './music/fest.mp3', bar: 240 / 132, bars: 16 }, ride: { url: './music/ride.mp3', bar: 240 / 140, bars: 32 }, menu: { url: './music/menu.mp3', bar: 240 / 128, bars: 16 } }, bufs = {};
 let want = null, playing = null, node = null, musicVol = 1, dip = 1;
 const setVol = (t = .1) => { if (mus) mus.gain.setTargetAtTime(musicVol * dip * .42, A.currentTime, t); };
 export const duck = v => { dip = v === true ? .5 : v === false ? 1 : v; setVol(.08); };
 export const musicOnOff = v => { musicVol = v ? 1 : 0; setVol(); };
 export async function music(name) { want = name; if (!A) return; if (playing === name) return; if (node) { const n = node; n.g.gain.setTargetAtTime(0, A.currentTime, .12); setTimeout(() => { try { n.stop(); } catch {} }, 700); node = null; playing = null; } if (!name) return; const T = TRACKS[name];
-  try { bufs[name] ??= fetch(T.url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))); const b = await bufs[name]; if (want !== name || playing === name) return; const n = A.createBufferSource(), g = A.createGain(); n.buffer = b; n.loop = true; n.loopStart = T.bar; n.loopEnd = T.bar * (T.bars + 1); n.connect(g); g.connect(mus); n.g = g; dip = 1; setVol(.02); n.start(A.currentTime + .03, T.bar); node = n; playing = name; } catch { delete bufs[name]; } }
+  try { bufs[name] ??= fetch(T.url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))); const b = await bufs[name]; if (want !== name || playing === name) return; const n = A.createBufferSource(), g = A.createGain(); n.buffer = b; n.loop = true; n.loopStart = T.bar; n.loopEnd = T.bar * (T.bars + 1); n.connect(g); g.connect(mus); n.g = g; dip = 1; setVol(.02); n.start(A.currentTime + .03, T.bar); node = n; playing = name; n.t0 = A.currentTime + .03; n.bpm = 240 / T.bar; } catch { delete bufs[name]; } }
 export const tempo = v => { if (node) node.playbackRate.setTargetAtTime(v, A.currentTime, .4); };
+
+// quarter notes since the track started, so dancers and soup move with the drums
+export const beat = clock => node?.t0 && playing === 'fest' && A.state === 'running' ? Math.max(0, A.currentTime - node.t0) * node.bpm / 60 : clock * 2.2;
+// recorded lines, played through the same mixer: phones block a plain <audio> tag that no tap started
+const lines = {}; let cur = null; const line = id => lines[id] ??= fetch(`./voice/${id}.mp3`).then(r => { if (!r.ok) throw new Error('voice'); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => A.decodeAudioData(b, ok, no))).catch(e => { delete lines[id]; throw e; });
+export const preload = ids => { if (A) for (const id of ids) line(id).catch(() => {}); };
+export const clipStop = () => { if (cur) { const c = cur; cur = null; try { c.stop(); } catch {} } };
+export async function clip(id, done) { if (!A) throw new Error('no audio'); const mine = {}; cur = { stop() {} }; const slot = cur, t = A.currentTime, b = await line(id); if (cur !== slot) return; if (A.currentTime - t > 1.5) { cur = null; return done?.(); } const s = A.createBufferSource(), g = A.createGain(); s.buffer = b; g.gain.value = 1.25; s.connect(g); g.connect(out); s.onended = () => { if (cur === s) { cur = null; done?.(); } }; cur = s; s.start(); }

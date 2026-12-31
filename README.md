@@ -27,6 +27,9 @@ Or push the folder to GitHub, open vercel.com/new, pick the repo and press Deplo
 | --- | --- |
 | `src/game.js` | Game loop, controls, soup, customers, rides, challenges, menus. Tuning numbers are in `T`, `RIDES` and `MODES`. |
 | `src/city.js` | Builds the streets, buildings, trees and landmarks |
+| `src/fest.js` | Dinagyang: tribes, crowd, banners, confetti, and the Philippine calendar |
+| `src/share.js` | Draws the score picture people share |
+| `src/stats.js` | Player counts through Vercel Web Analytics |
 | `src/models.js` | Loads the Blender models, repaints traffic, turns wheels and handlebars |
 | `src/actors.js` | Customers, dogs, the bowl, jeepney signs, loads on the roof |
 | `public/models/` | Finished models (`_lo` files are the lighter street traffic) |
@@ -41,7 +44,7 @@ Or push the folder to GitHub, open vercel.com/new, pick the repo and press Deplo
 
 Open the `.blend` file, edit it, then export as glTF Binary (`.glb`) with vertex colours on, over the file in `public/models/`. Keep the part names (`body`, `rider`, `steer`, `wheelF`, `wheelR`) because the game turns the wheels and handlebar by name, and keep the paint names (`paintA`, `paintB`, `paintC`) because traffic gets its colours from them.
 
-To rebuild from the scripts: `pip install bpy`, make an `out` folder inside `blender/`, then run `python scooter.py` (or `bikes.py`, `trike.py`, `jeep.py`, `cars.py`, `customers.py` for the three customers, `street.py` for street people, `facades.py` for the building fronts, `xs.py` for far-away vehicles). The files in `public/models/` were then shrunk with `npx @gltf-transform/cli quantize in.glb out.glb`.
+To rebuild from the scripts: `pip install bpy`, make an `out` folder inside `blender/`, then run `python scooter.py` (or `bikes.py`, `trike.py`, `jeep.py`, `cars.py`, `customers.py` for the three customers, `street.py` for street people, `facades.py` for the building fronts, `xs.py` for far-away vehicles, `tribe.py` for the Dinagyang dancers, `crowd_lo.py` for far-away people). The files in `public/models/` were then shrunk with `npx @gltf-transform/cli quantize in.glb out.glb`.
 
 ## Voices
 
@@ -54,3 +57,27 @@ Replace `public/music/ride.mp3` and `menu.mp3`. Set the tempo and bar count in `
 ## Credits
 
 See `CREDITS.md`. Keep the credits in the game menu: both licences require them.
+
+## Order of the day
+
+Everyone gets the same route, customer, challenge, potholes and dogs, chosen from the Philippine date in `daily()` in `src/game.js`. Traffic still moves at random. The ride is always a plain Toto 125.
+
+## Dinagyang
+
+The challenge appears by itself every January. On the main days (the fourth Sunday of January and the two days before it) it is also the order of the day. To see it in any other month, open the site with `?dinagyang=1`. The drum track is made by `tools/drums.py`.
+
+## Player counts
+
+Turn on Web Analytics for the project in the Vercel dashboard, then redeploy. The game sends its steps as page views:
+
+| Page | Meaning |
+| --- | --- |
+| `/` | Opened the site |
+| `/sakay/<route>/<challenge>` | Started a ride |
+| `/abot/<route>/<challenge>/<verdict>` | Finished a delivery |
+| `/undang/<route>/<n>-percent` | Quit, and how far they got |
+| `/share/<how>` | Shared a score |
+
+## Voices
+
+See `VOICES.md` for the lines that are recorded and the ones still needed.
