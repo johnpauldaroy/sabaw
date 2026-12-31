@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SABAW: Iloilo batchoy run</title>
+<meta name="description" content="Deliver hot La Paz batchoy on the real streets of Iloilo City without spilling the soup. A free 3D browser game with jeepneys, potholes and a very hungry Nang Baby.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SABAW: La Paz batchoy sa Iloilo">
+<meta property="og:description" content="Halong sa sabaw! Deliver hot batchoy across Iloilo City without spilling it.">
+<meta property="og:image" content="%SITE%/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d4f56">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap">
+<style>
+/* SABAW: painted like a jeepney signboard. Tomato red, deep teal, mustard, bowl white. One look for both themes. */
+:root{--red:#d8321f;--teal:#0d4f56;--sun:#ffc933;--bowl:#fff8e8;--ink:#2b1a14;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;overflow:hidden;background:#e9b97c;color:var(--ink);color-scheme:light;font:500 16px/1.35 "Baloo 2","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,.sign{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.big{background:var(--red);color:#fff;border-radius:14px;padding:10px 26px;font:400 24px/1.1 "Lilita One","Arial Black",sans-serif;box-shadow:0 5px 0 #8f1c10}.big:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1c10}
+.plain{background:#0000;text-decoration:underline;text-underline-offset:3px;font-weight:700;padding:0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D view of the road from La Paz to Jaro"></canvas>
+
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + var(--sat)) 20px calc(18px + var(--sab));background:linear-gradient(90deg,#0d4f56f2 0 30%,#0d4f5600 62%);color:var(--bowl);overflow:auto;touch-action:pan-y}
+#menu>div{max-width:470px}#menu h1{font-size:clamp(64px,13vw,124px);color:var(--sun);-webkit-text-stroke:3px var(--red);paint-order:stroke fill;text-shadow:0 6px 0 var(--red);letter-spacing:.01em;transform:rotate(-3deg);transform-origin:left;margin:8px 0 14px}
+#menu .tag{font-size:21px;font-weight:700;margin:0}#menu .sub{margin:2px 0 0;opacity:.88}
+#orders{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 14px}.pick{display:grid;grid-template-columns:58px 1fr;gap:0 10px;text-align:left;background:var(--bowl);color:var(--ink);border-radius:14px;padding:8px;align-content:center;min-height:82px}.pick:hover{background:#fff}.pick>canvas,.pick>.badge{width:58px;height:58px;border-radius:10px;grid-row:1/4;align-self:center}.pick .k{font-size:13px;line-height:1;color:var(--red);font-weight:700}.pick b{font:400 17px/1.1 'Lilita One',sans-serif}.pick small{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.badge{display:grid;place-items:center;background:var(--teal);color:var(--sun);font:400 19px/1 'Lilita One',sans-serif}.badge.c{background:var(--red);color:#fff}.order{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;text-align:left;background:var(--bowl);color:var(--ink);border-radius:16px;padding:8px 12px 8px 8px;border:4px solid #0000;width:100%}.order[aria-pressed=true]{border-color:var(--sun);background:#fff}
+.order canvas{width:74px;height:74px;border-radius:12px;display:block}.order b{display:block;font:400 20px/1.1 "Lilita One",sans-serif}.order span{display:block;font-size:15px;line-height:1.25;margin-top:3px}.order i{font-style:normal;font-weight:700;color:var(--red)}
+#go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#nick{font:700 16px "Baloo 2",sans-serif;border:0;border-radius:12px;height:48px;width:130px;padding:0 12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}#go label{font-weight:700;display:flex;gap:8px;align-items:center}
+#how{font-size:15px;margin:14px 0 0;opacity:.92}#how b{color:var(--sun)}#credit{font-size:13px;margin:0;opacity:.85}#credit a,#photos a{color:inherit}#photos{font-size:13px;margin-top:4px}#photos summary{cursor:pointer;min-height:28px}#photos p,#photos ul{margin:2px 0 6px}#photos ul{padding-left:18px}
+@media(max-width:640px){#menu{background:linear-gradient(#0d4f56f2 0 24%,#0d4f5600 42%,#0d4f5600 46%,#0d4f56f5 62%)}#menu h1{font-size:23vw;margin:4px 0 8px}#menu .tag{font-size:18px}#orders{margin:8px 0 10px;gap:8px}.pick{grid-template-columns:44px 1fr;padding:6px;min-height:70px;gap:0 8px}.pick>canvas,.pick>.badge{width:44px;height:44px}.badge{font-size:15px}.pick b{font-size:15px}.pick small{-webkit-line-clamp:1}.order{grid-template-columns:56px 1fr;padding:6px 10px 6px 6px}.order canvas{width:56px;height:56px}.order span{font-size:14px}#how{margin-top:10px;font-size:14px}}
+@media(max-height:640px) and (min-width:641px){#menu h1{font-size:64px;margin:0 0 6px}#orders{margin:8px 0}#menu>div{max-width:640px}#menu{background:linear-gradient(90deg,#0d4f56f2 0 55%,#0d4f5600 90%)}}
+</style>
+<main id="menu"><claude-share style="position:absolute;right:16px;top:calc(12px + var(--sat));--claude-background:#fff8e8;--claude-color:#2b1a14;--claude-radius:12px"></claude-share>
+  <div>
+    <h1>SABAW</h1>
+    <p class="tag">Halong, Toto. Mainit pa ang sabaw.</p>
+    <p class="sub">Take care, boy. The soup is still hot.</p>
+  </div>
+  <div>
+    <div id="orders" role="group" aria-label="Choose a customer"></div>
+    <div id="go"><button class="big" id="start" disabled>Ginainit ang sabaw…</button><label for="nick">Rider <input id="nick" maxlength="12" autocomplete="off" spellcheck="false"></label><button class="plain" id="musicB">Music on</button><button class="plain" id="gfxB">Graphics: high</button></div>
+    <p id="how"></p>
+    <p id="credit">Prototype. Streets and buildings traced from map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. All shop names and people are invented.</p>
+    <details id="photos"><summary>Photo credits</summary><p>Landmark and Calle Real textures are cropped, straightened and retouched from these Wikimedia Commons photos, and stay under the same licences.</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Facade_of_Jaro_Cathedral_in_Iloilo_City,_Philippines.jpg">Jaro Cathedral</a> by Eduardojr5, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Belfry_in_Iloilo_City.jpg">Jaro Belfry</a> by Eduardojr5, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Molo_Church_Iloilo_on_a_Gloomy_Day.jpg">Molo Church</a> by Ninya Regalado, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Iloilo_Provincial_Capitol.JPG">Provincial Capitol</a> by Elmer B. Domingo, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Iloilo_Calle_Real_JM_Basa,_Eusebio_Villanueva_Building_(Iloilo_City;_01-21-2023).jpg">Villanueva Building</a> by Patrickroque01, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:JM_Basa_Street_Iloilo_(Calle_Real)1.jpg">J.M. Basa Street</a> by Constantine Agustin, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li></ul></details>
+  </div>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + var(--sat)) 12px calc(12px + var(--sab))}
+#call{position:absolute;left:12px;top:calc(12px + var(--sat));width:min(310px,calc(100% - 118px));display:grid;grid-template-columns:50px 1fr;gap:0 10px;background:#1d1512a6;color:#fff;border-radius:14px;padding:5px 12px 7px 5px;transition:background .4s}
+#call canvas{width:50px;height:50px;border-radius:10px;grid-row:1/3}#say{font-weight:800;font-size:16px;line-height:1.15;align-self:end}#en{font-size:13px;line-height:1.2;opacity:.82;margin-top:2px}
+#lam{grid-column:1/3;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-top:4px}#lam div{flex:1;height:7px;border-radius:4px;background:#ffffff40;overflow:hidden}#lam i{display:block;height:100%;width:100%;background:#ef6aa0;transform-origin:left;transform:scaleX(0)}
+#nav{position:absolute;right:12px;top:calc(12px + var(--sat));width:84px;text-align:center;background:#1d1512a6;color:#fff;border-radius:14px;padding:5px 5px 6px}#nav canvas{width:58px;height:58px;display:block;margin:auto}#left{font:400 20px/1 "Lilita One",sans-serif;color:var(--sun)}#street{font-size:13px;line-height:1.1;margin-top:3px}
+#speed{position:absolute;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);color:#fff;font:400 34px/1 'Lilita One',sans-serif;text-shadow:0 1px 5px #0009}#speed small{font:700 14px/1 'Baloo 2',sans-serif}@media(max-width:640px){#speed{left:14px;transform:none;top:calc(98px + var(--sat));font-size:28px}}#pts{position:absolute;right:12px;top:calc(136px + var(--sat));text-align:right;font:400 22px/1 "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 6px #2b1a1488}
+#time{position:absolute;left:50%;top:calc(50px + var(--sat));transform:translateX(-50%);font:400 34px/1 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}@media(max-width:640px){#time{left:14px;transform:none;top:calc(136px + var(--sat))}}#warn{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) rotate(-2deg);background:var(--sun);color:var(--ink);padding:9px 20px 7px;border-radius:10px;text-align:center;font-size:clamp(20px,4.4vw,34px);max-width:88vw;border:4px solid var(--red)}#warn small{display:block;font:700 15px/1.2 "Baloo 2",sans-serif;margin-top:3px}#warn.alarm{background:var(--red);color:#fff;border-color:var(--sun);animation:al .32s infinite alternate}@keyframes al{to{transform:translate(-50%,-50%) rotate(2deg) scale(1.06)}}
+#pop{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);font-size:clamp(26px,5vw,44px);color:var(--sun);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap;opacity:0}#pop.on{animation:pp .8s both}@keyframes pp{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}to{opacity:0;transform:translate(-50%,-120%)}}
+#bowl{position:absolute;right:10px;bottom:calc(10px + var(--sab));width:230px;height:190px}#bowl p{position:absolute;margin:0;bottom:0;font:400 25px/1 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#bowl p span{display:block;font:800 14px/1 "Baloo 2",sans-serif;-webkit-text-stroke:4px var(--ink)}#soupP{left:12px}#heatP{right:12px;text-align:right}
+#splat{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;background:radial-gradient(circle at 20% 30%,#b5641bcc 0 7%,#0000 7.5%),radial-gradient(circle at 74% 22%,#b5641bcc 0 9%,#0000 9.5%),radial-gradient(circle at 62% 66%,#c97a2bcc 0 11%,#0000 11.5%),radial-gradient(circle at 34% 74%,#c97a2bcc 0 6%,#0000 6.5%),radial-gradient(circle at 86% 52%,#b5641bcc 0 4%,#0000 4.5%)}
+#pad{position:absolute;left:0;right:0;bottom:calc(14px + var(--sab));display:flex;gap:10px;padding:0 12px;align-items:end}#pad button{pointer-events:auto;height:78px;flex:1;max-width:96px;border-radius:39px;background:#1d15128c;color:#fff;border:2px solid #ffffff70;font:400 34px/1 "Lilita One",sans-serif;touch-action:none}#pad button:active,#pad .on{background:var(--sun)}#pad [data-k=brake]{background:#d8321fc7;color:#fff;font-size:19px;margin-left:auto;max-width:118px;flex:1.4}#pad [data-k=brake].on{background:#8f1c10}#pad [data-k=horn]{font-size:17px;max-width:74px}
+#tools{position:absolute;right:104px;top:calc(12px + var(--sat));display:flex;gap:6px}#tools button{pointer-events:auto;width:44px;border-radius:12px;background:#1d1512a6;color:#fff;font-weight:800;font-size:14px;padding:0}
+.touch #bowl{bottom:calc(98px + var(--sab));width:172px;height:142px}@media(max-width:640px){#tools{right:12px;top:calc(196px + var(--sat));flex-direction:column}#say{font-size:16px}#en{font-size:13px}#pts{top:calc(160px + var(--sat));font-size:20px}}
+.touch #tools{}@media(max-height:480px){.touch #bowl{right:134px;bottom:2px;width:150px;height:124px}#warn{top:44%}#pts{top:12px;right:220px}}
+#verdict{position:absolute;left:0;right:0;bottom:7%;text-align:center;padding:0 16px}#verdict h2{font-size:clamp(34px,8vw,84px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}#verdict p{margin:10px auto 0;display:inline-block;background:var(--bowl);padding:4px 14px;border-radius:10px;font-weight:700;font-size:18px}
+</style>
+<section id="hud" hidden>
+  <div id="splat"></div>
+  <div id="ride">
+    <div id="call"><canvas id="face" width="160" height="160"></canvas><div id="say"></div><div id="en"></div><div id="lam"><span>Lambing</span><div><i></i></div></div></div>
+    <div id="nav"><canvas id="mini" width="160" height="160"></canvas><div id="left"></div><div id="street"></div></div>
+    <div id="tools"><button id="pauseB" aria-label="Pause">II</button><button id="muteB" aria-label="Sound on or off">♪</button></div>
+    <div id="speed"><span id="kmh">0</span> <small>km/h</small></div><div id="time" hidden></div><div id="pts"></div>
+    <div id="bowl"><p id="soupP"></p><p id="heatP"></p></div>
+    <div id="pad" hidden><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button><button data-k="horn" aria-label="Horn">BEEP</button><button data-k="brake" aria-label="Brake">HINAY<br>(brake)</button></div>
+  </div>
+  <div id="warn" class="sign" role="status" hidden></div>
+  <div id="pop" class="sign"></div>
+  <div id="verdict" hidden><h2></h2><p></p></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#2b1a1466;overflow:auto;touch-action:pan-y}.card{width:min(520px,100%);background:var(--bowl);border-radius:22px;padding:20px 22px;border:6px solid var(--red)}
+.card h2{font-size:clamp(32px,8vw,48px);color:var(--red)}.card .q{margin:6px 0 12px;font-weight:700}#nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 14px;margin:0 0 12px}#nums dt{font-size:14px;grid-row:2;margin-top:-4px}#nums dd{margin:0;font:400 30px/1.1 "Lilita One",sans-serif}
+#score{display:flex;justify-content:space-between;align-items:baseline;background:var(--teal);color:var(--bowl);margin:0 -22px 12px;padding:8px 22px}#score b{font:400 34px/1.1 "Lilita One",sans-serif;color:var(--sun)}#top{margin:0 0 14px;padding:0;list-style:none;font-weight:700;font-size:15px}#top li{display:flex;justify-content:space-between;border-bottom:2px dotted #d9b98f;padding:2px 0}#top .me{color:var(--red)}.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#copied{width:100%;font:15px/1.4 "Baloo 2",sans-serif;border:2px solid #d9b98f;border-radius:10px;padding:8px;margin-top:10px;user-select:text;-webkit-user-select:text;resize:none;background:#fff;color:var(--ink)}
+</style>
+<section id="result" class="sheet" hidden><div class="card"><h2 id="rTitle"></h2><p class="q" id="rQuote"></p>
+  <dl id="nums"><dd id="nSoup"></dd><dt>Sabaw left</dt><dd id="nHeat"></dd><dt>Heat</dt><dd id="nTime"></dd><dt>Time</dt></dl><p class="q" id="rWhy"></p>
+  <div id="score"><span id="rPts"></span><b id="rScore"></b></div><p class="q" id="coins"><b id="rCoins"></b> <span id="rTotal"></span></p><ol id="top"></ol>
+  <div class="row"><button class="big" id="again">Liwat! (Again)</button><button class="plain" id="toGarage">Garage</button><button class="plain" id="other">Menu</button><button class="plain" id="share">Copy score</button></div><textarea id="copied" rows="3" readonly hidden></textarea></div></section>
+<section id="paused" class="sheet" hidden><div class="card"><h2>Dali lang…</h2><p class="q">Just a moment. The soup is getting cold, though.</p><div class="row"><button class="big" id="resume">Lakat na! (Go)</button><button class="plain" id="musicP">Music on</button><button class="plain" id="gfxP">Graphics: high</button><button class="plain" id="quit">Back to the menu</button></div></div></section>
+<style>
+#sheet .card{padding:0;display:flex;flex-direction:column;max-height:min(86vh,720px);width:min(620px,100%)}#sheet header{display:flex;align-items:center;gap:12px;padding:14px 12px 10px 20px}#sheet header h2{font-size:clamp(26px,6vw,36px);flex:1}#sheetCoins{font:400 20px/1 'Lilita One',sans-serif;background:var(--sun);border-radius:10px;padding:7px 12px 5px}#sheetCoins:empty{display:none}#sheetX{background:var(--teal);color:#fff;border-radius:12px;width:44px;font-weight:800;font-size:18px}
+#sheetList{grid-auto-rows:max-content;overflow:auto;padding:4px 16px 18px;display:grid;gap:10px;touch-action:pan-y}.opt{display:grid;grid-template-columns:78px 1fr;gap:0 14px;text-align:left;background:#fff;border:4px solid #0000;border-radius:16px;padding:8px;align-content:center;align-items:center;min-height:102px}.opt[aria-pressed=true],.garage.on{border-color:var(--sun)}.opt>canvas,.opt>.badge{width:78px;height:78px;border-radius:12px;grid-row:1/4}.opt b{font:400 21px/1.1 'Lilita One',sans-serif;align-self:end}.opt span:not(.badge){font-size:15px;line-height:1.25}.opt i{font-style:normal;font-weight:700;font-size:14px;color:var(--red)}
+.garage{background:#fff;border:4px solid #0000;border-radius:16px;padding:10px 12px}.gh{display:grid;grid-template-columns:58px 1fr;gap:0 12px}.gh .badge{width:58px;height:50px;border-radius:10px;grid-row:1/3}.gh b{font:400 21px/1.1 'Lilita One',sans-serif;align-self:end}.gh .n{font-size:15px;line-height:1.25}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 10px;font-size:13px;font-weight:700}.bar{height:9px;border-radius:5px;background:#f1d9c6;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}.gf{display:flex;flex-wrap:wrap;gap:8px}.small{background:var(--sun);border-radius:10px;padding:4px 12px;font-weight:700;font-size:15px}.small.buy{background:var(--red);color:#fff}.small:disabled{background:#eadcc6;color:#6f5a4b;cursor:default}#coins{margin:0 0 8px;color:var(--ink)}#coins b{color:var(--red);font:400 22px/1 'Lilita One',sans-serif}
+</style>
+<section id="sheet" class="sheet" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><span id="sheetCoins"></span><button id="sheetX" aria-label="Close">✕</button></header><div id="sheetList"></div></div></section>
+<section id="nogl" class="sheet" hidden><div class="card"><h2>Wala sang 3D diri</h2><p class="q" id="noglWhy">This browser cannot show 3D graphics. Try Chrome or Safari on your phone.</p></div></section>
+
+<script>addEventListener('error',e=>{if(!window.SABAW){const n=document.getElementById('nogl');n.hidden=false;document.getElementById('noglWhy').textContent='The game could not load. Check your connection and refresh the page.'}},true)</script>
+<script type="module" src="/src/game.js"></script>
+</body>
+</html>
