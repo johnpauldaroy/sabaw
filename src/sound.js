@@ -26,7 +26,7 @@ export const fx = {
 export function babble(who, text, sweet = 0) { const base = who === 'baby' ? 300 : who === 'boy' ? 190 : 135, n = Math.min(16, Math.ceil(text.length / 3.2)); for (let i = 0; i < n; i++) { const up = 1 + sweet * .55 + Math.sin(i * 1.3) * (.06 + sweet * .2) + (i === n - 1 ? .15 + sweet * .3 : 0); tone(base * up, base * up * (1.04 + sweet * .12), i * (.1 + sweet * .045), .09 + sweet * .07, sweet > .4 ? 'sine' : 'triangle', .2 - sweet * .06); } }
 // ---- Music: original budots tracks in /music. Swap the files to change the songs. ----
 // Each file repeats its first and last bar, so the loop points below never click.
-const TRACKS = { fest: { url: './music/fest.mp3', bar: 240 / 132, bars: 16 }, ride: { url: './music/ride.mp3', bar: 240 / 140, bars: 32 }, menu: { url: './music/menu.mp3', bar: 240 / 128, bars: 16 } }, bufs = {};
+const TRACKS = { fest: { url: './music/fest.mp3', bar: 240 / 132, bars: 16 }, ride: { url: './music/budots.mp3', bar: 240 / 140, bars: 36 }, menu: { url: './music/menu.mp3', bar: 240 / 128, bars: 16 } }, bufs = {};
 let want = null, playing = null, node = null, musicVol = 1, dip = 1;
 const setVol = (t = .1) => { if (mus) mus.gain.setTargetAtTime(musicVol * dip * .42, A.currentTime, t); };
 export const duck = v => { dip = v === true ? .5 : v === false ? 1 : v; setVol(.08); };
