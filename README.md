@@ -44,7 +44,7 @@ Or push the folder to GitHub, open vercel.com/new, pick the repo and press Deplo
 
 Open the `.blend` file, edit it, then export as glTF Binary (`.glb`) with vertex colours on, over the file in `public/models/`. Keep the part names (`body`, `rider`, `steer`, `wheelF`, `wheelR`) because the game turns the wheels and handlebar by name, and keep the paint names (`paintA`, `paintB`, `paintC`) because traffic gets its colours from them.
 
-To rebuild from the scripts: `pip install bpy`, make an `out` folder inside `blender/`, then run `python scooter.py` (or `bikes.py`, `trike.py`, `jeep.py`, `cars.py`, `customers.py` for the three customers, `street.py` for street people, `facades.py` for the building fronts, `xs.py` for far-away vehicles, `tribe.py` for the Dinagyang dancers, `crowd_lo.py` for far-away people). The files in `public/models/` were then shrunk with `npx @gltf-transform/cli quantize in.glb out.glb`.
+To rebuild from the scripts: `pip install bpy`, make an `out` folder inside `blender/`, then run `python scooter.py` (or `bikes.py`, `trike.py`, `jeep.py`, `cars.py`, `customers.py` for the three customers, `street.py` for street people, `facades.py` for the building fronts, `xs.py` for far-away vehicles, `tribe.py` for the Dinagyang dancers, `crowd_lo.py` for far-away people). The files in `public/models/` were then shrunk with `npx @gltf-transform/cli meshopt in.glb out.glb --level high`.
 
 ## Voices
 
@@ -57,6 +57,14 @@ Replace `public/music/budots.mp3` (riding) and `menu.mp3`. Set the tempo and bar
 ## Credits
 
 See `CREDITS.md`. Keep the credits in the game menu: both licences require them.
+
+## Loading
+
+The menu opens first, with only the vehicle, the near buildings and small landmark photos from `public/tex/lo/`. Traffic, people, the full landmark photos and the Dinagyang dancers load after it. If you change a landmark photo in `public/tex/`, make a new small copy too (150 pixels on the long side).
+
+## First ride
+
+Until a player wins once, a normal ride is easier and shows three short lessons. The easier numbers are in `rookie()` in `src/game.js`. The order of the day, the challenges and Sir Boy are always at full difficulty.
 
 ## Order of the day
 
@@ -76,6 +84,11 @@ Turn on Web Analytics for the project in the Vercel dashboard, then redeploy. Th
 | `/sakay/<route>/<challenge>` | Started a ride |
 | `/abot/<route>/<challenge>/<verdict>` | Finished a delivery |
 | `/undang/<route>/<n>-percent` | Quit, and how far they got |
+| `/bukas/<time>` | The menu was ready, and how long that took |
+| `/alis/loading/<time>` | Left while the game was still loading |
+| `/alis/<route>/<n>-percent` | Switched away in the middle of a ride. They may have come back. |
+| `/palya/...` | A download failed |
+| `/wala-3d` | The browser has no 3D |
 | `/share/<how>` | Shared a score |
 
 ## Voices

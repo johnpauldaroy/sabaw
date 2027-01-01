@@ -2,6 +2,7 @@
 // On load every part is merged into one mesh, with its paint colour, shine and baked shading stored per vertex, so a jeepney costs one draw call.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1, side: THREE.FrontSide });
 MAT.onBeforeCompile = s => {
@@ -16,7 +17,7 @@ const PIVOT = {
   trike: { wheelF: [-.5, .29, -.8], wheelR: [-.5, .29, .66], wheelS: [.86, .27, .35] },
   jeep: { wheelF: [0, .42, -1.95], wheelR: [0, .42, 1.75] }
 };
-const loader = new GLTFLoader(), files = {}, parts = {}, ready = {};
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = {}, parts = {}, ready = {};
 export const loadModel = name => files[name] ??= loader.loadAsync(`./models/${name}.glb`).then(g => { g.scene.updateMatrixWorld(true); ready[name] = g.scene; }).catch(e => { delete files[name]; throw e; });
 export const hasModel = name => !!ready[name];
 

@@ -103,9 +103,13 @@ function signTex() {
 }
 
 // Photos of the real places (credits in the menu), straightened into textures. Shared by every map.
-const shots = {}, shot = n => { if (shots[n]) return shots[n]; const t = new THREE.TextureLoader().load(`${TEX}tex/${n}.webp`, () => waits[n]?.(), undefined, () => waits[n]?.()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = ['stone', 'brick', 'coral'].includes(n) ? THREE.MirroredRepeatWrapping : n.startsWith('basa') ? THREE.MirroredRepeatWrapping : /^(villa|f\d)/.test(n) ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; return shots[n] = t; };
-const waits = {}, NAMES = ['jaro', 'jaro1', 'jaro2', 'stone', 'belf1', 'belf2', 'belf3', 'molo', 'molog', 'molob', 'coral', 'capitol', 'villac', 'villa3', 'basa1', 'basa2', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'shops', 'leaf'];
-// waits for every photo, but never blocks the game for more than 12 s on a slow line
+let later = []; // landmark photos wait here until the traffic has loaded. Tiny copies from tex/lo stand in for them.
+const small = []; export const smallPhotos = () => Promise.race([Promise.all(small), new Promise(r => setTimeout(r, 3000))]);
+export const landmarks = () => { later?.forEach(f => f()); later = null; };
+const shots = {}, shot = n => { if (shots[n]) return shots[n]; const t = new THREE.Texture(), go = () => new THREE.ImageLoader().load(`${TEX}tex/${n}.webp`, im => { if (t.image) t.dispose(); t.image = im; t.needsUpdate = true; waits[n]?.(); }, undefined, () => waits[n]?.()); if (NAMES.includes(n)) go(); else { small.push(new Promise(ok => new THREE.ImageLoader().load(`${TEX}tex/lo/${n}.webp`, im => { if (!t.image) { t.image = im; t.needsUpdate = true; } ok(); }, undefined, ok))); later ? later.push(go) : go(); } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = ['stone', 'brick', 'coral'].includes(n) ? THREE.MirroredRepeatWrapping : n.startsWith('basa') ? THREE.MirroredRepeatWrapping : /^(villa|f\d)/.test(n) ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; return shots[n] = t; };
+// only what the street itself needs. Landmarks stand far from every start line, so their photos load while you ride.
+const waits = {}, NAMES = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'shops', 'leaf'];
+// waits for the street photos, but never blocks the game for more than 12 s on a slow line
 export const loadPhotos = () => Promise.race([Promise.all(NAMES.map(n => new Promise(r => { waits[n] = r; shot(n); }))), new Promise(r => setTimeout(r, 12000))]);
 const TEX = './', DAY = .34, lits = []; let lit = DAY;
 const shotM = (n, o = {}) => { const m = new THREE.MeshLambertMaterial({ map: shot(n), color: '#d6d2ca', emissive: '#ffffff', emissiveMap: shot(n), ...o }); m.userData.shared = true; m.emissiveIntensity = lit; lits.push(new WeakRef(m)); return m; };
